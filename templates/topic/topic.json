@@ -1,0 +1,8 @@
+{
+  "name": "__NAME__",
+  "title": "__TITLE__",
+  "article": "__ARTICLE__",
+  "kicker": "__KICKER__",
+  "speed": 0.5,
+  "fps": 30
+}

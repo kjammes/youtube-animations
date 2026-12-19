@@ -1,0 +1,7 @@
+{
+  "name": "_sfx-audition",
+  "title": "Every sound event in common/sfx/sfx.json, one after another",
+  "kicker": "sfx audition",
+  "speed": 1.0,
+  "fps": 30
+}

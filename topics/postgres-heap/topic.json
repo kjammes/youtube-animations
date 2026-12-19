@@ -1,0 +1,8 @@
+{
+  "name": "postgres-heap",
+  "title": "How PostgreSQL stores rows: the heap",
+  "article": "https://www.jayeshkarli.dev/blog/postgres-heap",
+  "kicker": "postgres heap",
+  "speed": 0.5,
+  "fps": 30
+}

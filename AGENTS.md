@@ -18,6 +18,8 @@ common/              shared by every topic: never put topic-specific code here
   run_clip.py        Blender entry point: sets sys.path, loads topic.json, runs a clip script
   render_settings.py render-time overrides (preview size, alpha, mute, WAV export)
   stills.py          PNG stills for review
+  check.py           layout check (overlaps, text outside the frame or its box) + contact sheet
+  dbviews.py         the accounts table as PostgreSQL (HeapView) and InnoDB (InnoView) store it, engines()
   lib.sh             topic/clip selection and stale-build checks for the shell scripts
   sfx/               CC0 sound files, sfx.json (event -> files, volume, debounce), CREDITS.md
 templates/topic/     what new_topic.sh copies
@@ -25,14 +27,14 @@ topics/<topic>/      one folder per article / video
   topic.json         name, title, article URL, kicker, speed, fps
   README.md          shot list, real lengths, invented data, topic notes
   clips/NN_slug.py   one script per clip, numbered in article order
-  <module>.py        optional topic widgets (e.g. postgres-heap/heapview.py), importable from clips
+  <module>.py        optional topic widgets (e.g. search-trees/treeview.py), importable from clips
 topics/_sfx-audition one clip that plays every sound event; topics starting with _ are skipped by "all"
 build/, render/      generated, git-ignored. Never commit them, never edit a .blend by hand
 ```
 
-- **Reusable vs topic-specific.** A widget that only makes sense for one article (HeapView, fsm_bar) lives in
-  that topic's folder. Move it into `common/animkit.py` only once a second topic needs it, and keep its API
-  generic when you do. A change to `common/` affects every topic, so rebuild and check stills of at least one
+- **Reusable vs topic-specific.** A widget that only makes sense for one article (fsm_bar) lives in that
+  topic's folder. Move it into `common/` only once a second topic needs it, and keep its API generic when you
+  do: general pieces go in `animkit.py`, the `accounts` tables of the database articles in `dbviews.py`. A change to `common/` affects every topic, so rebuild and check stills of at least one
   clip of each topic that uses what you changed.
 - **New article:** `./new_topic.sh <name> "<title>" <url>`, read the article end to end, write the shot list
   in the topic README first (one idea per clip), then the clips.
@@ -45,6 +47,9 @@ build/, render/      generated, git-ignored. Never commit them, never edit a .bl
 3. `./render.sh stills <topic> NN`, then **look at every PNG** in `render/<topic>/stills/`. For a specific
    moment: `blender -b build/<topic>/X.blend --python common/stills.py -- --out DIR --times 3.2,5.0`
    (authored seconds, see §4). Fix anything from the checklist in §8 and repeat.
+   `blender -b build/<topic>/X.blend --python common/check.py -- --sheet DIR` steps through the whole clip,
+   prints a `CHECK` line for every overlap, clipped text or arrow through a text that lasts, and tiles 6 stills
+   into one contact sheet. Fix each finding, or know why it is on purpose.
 4. `./render.sh preview <topic> NN` (960×540, ~30 s a clip) to check motion and sound together.
 5. Only render 4K when the user asks for it: it takes ~0.75 s per frame on an M4, so ~10 min per clip at speed 0.5.
    `./render.sh 4k <topic> NN` writes `<clip>_4k.mp4` (with sound) plus `<clip>_sfx.wav` (sound alone).
@@ -81,6 +86,8 @@ palette, SF Mono, dark dot grid. Nothing is hand-made: every clip is generated f
   | `PANEL` / `LINE` | Boxes. |
 
   If a colour means something in a clip, it must mean the same thing in every clip of the topic.
+- **PostgreSQL next to MySQL:** PostgreSQL is always on the left and runs first, InnoDB on the right. Use
+  `engines()` for the headings. The engines are told apart by position and heading, never by colour.
 - **Text:** SF Mono (packed into each .blend; PT Mono fallback).
   - Sizes: minimum 0.17 (≈ 41 px at 4K, still readable in a 1080p picture-in-picture). Body 0.19–0.24, headings 0.28–0.34, hero words up to 0.9.
   - One short line per note. If it needs two lines, the clip is doing too much.
@@ -181,6 +188,7 @@ palette, SF Mono, dark dot grid. Nothing is hand-made: every clip is generated f
 ## 8. Review checklist (before saying a clip is done)
 
 - [ ] Build passes; the length in the summary line is 10–14 s × 1/speed.
+- [ ] `common/check.py` has no unexplained findings.
 - [ ] Stills checked at every step: no text outside the frame, nothing overlapping by accident, no leftover
       arrows or notes from an earlier step, no missing glyphs (empty boxes).
 - [ ] The first still (t ≈ 0) is the empty grid plus the kicker; the last frame holds the conclusion.

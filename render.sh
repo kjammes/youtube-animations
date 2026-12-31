@@ -13,7 +13,8 @@
 # - Each video renders into a temp file and only replaces the previous one once
 #   every frame is there and the container checks out; Ctrl+C leaves the
 #   previous file untouched.
-# - Full Blender output of the last render: render/render.log
+# - Full Blender output of the last render: render/render.log. To run several renders at
+#   once, give each its own log: HK_LOG_TAG=a ./render.sh ... -> render/render.a.log
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BLENDER="${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}"
@@ -38,7 +39,7 @@ if [[ ! -x "$BLENDER" ]]; then echo "Blender not found at $BLENDER (set BLENDER=
 TOPICS=$(topic_dirs "${ARGS[0]:-}") || exit 1
 
 mkdir -p "$ROOT/render"
-LOG="$ROOT/render/render.log"
+LOG="$ROOT/render/render${HK_LOG_TAG:+.$HK_LOG_TAG}.log"
 TMP=""
 trap '[[ -n "$TMP" ]] && rm -f "$TMP"; echo; echo "Interrupted: previous files left untouched."; exit 130' INT TERM
 
@@ -93,7 +94,7 @@ for tdir in $TOPICS; do
       printf '\r  %-36s done: %s (%s, %s frames, %ss)%s\n' "$label" "${out#$ROOT/}" "$(du -h "$out" | cut -f1 | tr -d ' ')" "$n" "$(( $(date +%s) - t0 ))" "$extra"
     else
       rm -f "$TMP"; TMP=""
-      printf '\r  %-36s FAILED (exit %s, %s / %s frames); see render/render.log\n' "$label" "$status" "${n:-0}" "${want:-?}" >&2
+      printf '\r  %-36s FAILED (exit %s, %s / %s frames); see ${LOG#$ROOT/}\n' "$label" "$status" "${n:-0}" "${want:-?}" >&2
       failed=1
     fi
   done

@@ -1,0 +1,8 @@
+{
+  "name": "big-values-toast-vs-overflow-pages",
+  "title": "Big values: PostgreSQL TOAST and InnoDB overflow pages",
+  "article": "https://www.jayeshkarli.dev/blog/big-values-toast-vs-overflow-pages",
+  "kicker": "toast vs overflow pages",
+  "speed": 0.5,
+  "fps": 30
+}

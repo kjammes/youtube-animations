@@ -1,0 +1,8 @@
+{
+  "name": "mysql-clustered-index",
+  "title": "How MySQL stores rows: the clustered index",
+  "article": "https://www.jayeshkarli.dev/blog/mysql-clustered-index",
+  "kicker": "mysql clustered index",
+  "speed": 0.5,
+  "fps": 30
+}

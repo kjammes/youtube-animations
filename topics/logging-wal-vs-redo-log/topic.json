@@ -1,0 +1,8 @@
+{
+  "name": "logging-wal-vs-redo-log",
+  "title": "Write-ahead log vs redo log: PostgreSQL and MySQL side by side",
+  "article": "https://www.jayeshkarli.dev/blog/logging-wal-vs-redo-log",
+  "kicker": "wal vs redo log",
+  "speed": 0.5,
+  "fps": 30
+}

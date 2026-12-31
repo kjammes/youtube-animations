@@ -1,0 +1,8 @@
+{
+  "name": "caching-shared-buffers-vs-buffer-pool",
+  "title": "Caching: PostgreSQL's shared buffers and InnoDB's buffer pool",
+  "article": "https://www.jayeshkarli.dev/blog/caching-shared-buffers-vs-buffer-pool",
+  "kicker": "shared buffers vs buffer pool",
+  "speed": 0.5,
+  "fps": 30
+}

@@ -1,0 +1,8 @@
+{
+  "name": "heap-vs-clustered-index",
+  "title": "Heap vs clustered index: PostgreSQL and MySQL side by side",
+  "article": "https://www.jayeshkarli.dev/blog/heap-vs-clustered-index",
+  "kicker": "heap vs clustered index",
+  "speed": 0.5,
+  "fps": 30
+}

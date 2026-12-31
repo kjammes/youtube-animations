@@ -1,0 +1,8 @@
+{
+  "name": "locking-row-locks-vs-gap-locks",
+  "title": "Locking: row locks and gap locks in PostgreSQL and MySQL",
+  "article": "https://www.jayeshkarli.dev/blog/locking-row-locks-vs-gap-locks",
+  "kicker": "row locks vs gap locks",
+  "speed": 0.5,
+  "fps": 30
+}

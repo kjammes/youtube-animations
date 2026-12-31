@@ -632,10 +632,15 @@ class Clip:
 
     # --- composite helpers -------------------------------------------------------
     def sql(self, t, body, y=3.15, size=0.27, type_cps=34.0, x=None, prompt="=#"):
-        """A psql line that types itself in, with SQL keywords in red."""
+        """A psql line that types itself in, with SQL keywords in red. prompt:
+        "=#" for psql, "mysql>" for MySQL, "sql>" when both databases run it.
+        Hide it with chip.fade(t, 0.0), at least 1 s after chip.t_done (the cursor blinks until then)."""
         keywords = {"SELECT", "FROM", "WHERE", "UPDATE", "SET", "INSERT", "INTO", "VALUES",
                     "DELETE", "VACUUM", "FULL", "AND", "OR", "BETWEEN", "ALTER", "TABLE", "EXPLAIN",
-                    "ANALYZE", "CREATE", "INDEX", "ON", "ORDER", "BY", "CLUSTER"}
+                    "ANALYZE", "CREATE", "INDEX", "ON", "ORDER", "BY", "CLUSTER", "BEGIN", "COMMIT", "ROLLBACK",
+                    "START", "TRANSACTION", "WITH", "FOR", "SHARE", "NOWAIT", "SKIP", "LOCKED", "LIMIT", "DESC", "ASC",
+                    "LIKE", "IN", "OPTIMIZE", "CHECKPOINT", "INCLUDE", "PRIMARY", "KEY", "COLUMN", "STORAGE", "EXTERNAL",
+                    "SHOW", "STATUS", "USING"}
         cw = self.ADV * size
         full = prompt + " " + body
         w = len(full) * cw + 0.6
@@ -657,11 +662,14 @@ class Clip:
             else:
                 color = WHITE
             self.text(tok, tx + m.start() * cw, 0, size, color, weight="bold" if color == RED else "medium", parent=g, z=0.1)
-        # typing: a panel-coloured cover pulls back one character at a time
+        # typing: a panel-coloured cover pulls back one character at a time. It is only there while
+        # the line types, so it never shows on the empty grid or over another chip in the same place
         n = len(body)
-        cover = self.rect(n * cw + 0.25, h - 0.06, PANEL, x=tx - 0.02, y=0, z=0.2, parent=g, anchor="left", alpha=1.0, follow=False)
+        cover = self.rect(n * cw + 0.25, h - 0.06, PANEL, x=tx - 0.02, y=0, z=0.2, parent=g, anchor="left", alpha=0.0, follow=False)
+        cover.obj.name = self._name("typing cover")     # not a "rect": check.py measures text against those
         cur = self.rect(cw * 0.95, size * 1.15, RED, x=tx + cw * 0.475, y=0, z=0.3, parent=g, follow=False)
         g.show(t, 0.3)
+        cover.fade(t, 1.0, 0)
         cur.fade(t, 1.0, 0.1)
         t0 = t + 0.35
         dt = 1.0 / type_cps
@@ -675,6 +683,7 @@ class Clip:
             cover.scale_x(ti, max(1e-3, (full_w - i * cw) / full_w), dur=0)
             cur.move(ti, x=tx + i * cw + cw * 0.475, dur=0)
         t_done = t0 + n * dt
+        cover.fade(t_done + 0.02, 0.0, 0)
         # blink twice, then go
         for k in range(2):
             cur.fade(t_done + 0.12 + k * 0.36, 0.0, 0.01, "step")

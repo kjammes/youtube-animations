@@ -68,7 +68,7 @@ the panels, text and arrows appear.
 | File | What it is |
 |---|---|
 | `topic.json` | Title, article URL, kicker text, `speed` (0.5), fps. |
-| `heapview.py` | Widgets only this topic uses: `HeapView` (heap table + indexes, states, HOT chains), `fsm_bar`, `START_ROWS`. |
+| `heapview.py` | `fsm_bar`, the free space map widget. It also re-exports `HeapView` (heap table + indexes, states, HOT chains) and `START_ROWS`, which live in `common/dbviews.py`. |
 | `clips/NN_name.py` | One script per clip. Each reads as a timeline in authored seconds. |
 
 Everything else (toolkit, sounds, build and render scripts) is shared, in [`common/`](../../common) and the repo root.
@@ -89,7 +89,7 @@ hv.chain(t + 3.8, 2, 4)
 - **Slower or faster overall:** change `speed` in `topic.json`.
 - **Retime one part:** move the times. Steps are offsets from `t`, so shifting one block moves
   everything after it.
-- **Different values or names:** they are plain arguments (`START_ROWS` in `heapview.py` is the
+- **Different values or names:** they are plain arguments (`START_ROWS` in `common/dbviews.py` is the
   starting table).
 - **Timing mistakes are caught at build time.** Two animations of the same property that overlap stop
   the build with `overlapping tween on <object>.<property>`, which names the object and the times.
